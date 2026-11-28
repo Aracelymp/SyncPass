@@ -174,6 +174,10 @@ export const Reports: React.FC = () => {
             <div className="reports-content">
               <div className="reports-row">
                 <Card title="Desempeño por Evento">
+                  <p className="walk-in-note">
+                    Las asistencias registradas incluyen participantes inscritos y asistentes Walk-in.
+                    Por este motivo, el número de asistencias puede superar el total de inscripciones.
+                  </p>
                   <div className="project-stats-table">
                     <table>
                       <thead>
