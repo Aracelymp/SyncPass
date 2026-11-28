@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Router, Route, Redirect, Switch } from 'wouter';
 import { AuthProvider } from '../context/AuthContext';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Login } from '../pages/auth/Login';
@@ -13,63 +13,57 @@ import { Reports } from '../pages/reports/Reports';
 
 export const AppRouter: React.FC = () => {
   return (
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/auth/callback" element={<Callback />} />
-          <Route
-            path="/dashboard"
-            element={
+        <Switch>
+          <Route path="/">{() => <Redirect to="/login" />}</Route>
+          <Route path="/login">{() => <Login />}</Route>
+          <Route path="/auth/callback">{() => <Callback />}</Route>
+          <Route path="/dashboard">
+            {() => (
               <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/projects"
-            element={
+            )}
+          </Route>
+          <Route path="/projects">
+            {() => (
               <ProtectedRoute>
                 <Projects />
               </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/events"
-            element={
+            )}
+          </Route>
+          <Route path="/events">
+            {() => (
               <ProtectedRoute>
                 <Events />
               </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/attendance"
-            element={
+            )}
+          </Route>
+          <Route path="/attendance">
+            {() => (
               <ProtectedRoute>
                 <Attendance />
               </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/surveys"
-            element={
+            )}
+          </Route>
+          <Route path="/surveys">
+            {() => (
               <ProtectedRoute>
                 <Surveys />
               </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/reports"
-            element={
+            )}
+          </Route>
+          <Route path="/reports">
+            {() => (
               <ProtectedRoute requiredRole="DOCENTE_COORDINADOR">
                 <Reports />
               </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
+            )}
+          </Route>
+          <Route>{() => <Redirect to="/login" />}</Route>
+        </Switch>
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   );
 };

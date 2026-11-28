@@ -16,7 +16,7 @@
     "aws-amplify": "^6.15.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "wouter": "^3.13.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
