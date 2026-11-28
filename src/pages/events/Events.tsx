@@ -1,8 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { SearchField } from '../../components/molecules/SearchField/SearchField';
+import { Input } from '../../components/atoms/Input/Input';
+import { Label } from '../../components/atoms/Label/Label';
+import { TextArea } from '../../components/atoms/TextArea/TextArea';
+import { Select } from '../../components/atoms/Select/Select';
+import { Badge } from '../../components/atoms/Badge/Badge';
+import { Button } from '../../components/atoms/Button/Button';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Events.css';
@@ -345,11 +352,7 @@ export const Events: React.FC = () => {
   return (
     <AppLayout>
       <div className="events-page">
-        <div className="page-header-row">
-          <div className="page-header">
-            <h1 className="page-title">Eventos y Actividades</h1>
-            <p className="page-subtitle">Datos en tiempo real desde la API de SyncPass</p>
-          </div>
+        <PageHeader className="page-header-row" title="Eventos y Actividades" subtitle="Datos en tiempo real desde la API de SyncPass">
           {isCoordinator && (
             <Button
               type="button"
@@ -360,19 +363,19 @@ export const Events: React.FC = () => {
               Nuevo Evento
             </Button>
           )}
-        </div>
+        </PageHeader>
 
         <Card className="filters-card">
           <div className="filters-container">
             <div className="filter-group">
-              <Input
+              <SearchField
                 placeholder="Buscar por título, proyecto o ubicación..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="filter-group filter-select">
-              <select
+              <Select
                 className="status-select"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -384,10 +387,10 @@ export const Events: React.FC = () => {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="filter-group filter-select">
-              <select
+              <Select
                 className="status-select"
                 value={projectFilter}
                 onChange={(e) => setProjectFilter(e.target.value)}
@@ -400,31 +403,25 @@ export const Events: React.FC = () => {
                     {project.code} · {project.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
         </Card>
 
         {projectsError && (
-          <div className="banner banner-error" role="alert">
-            <span>{projectsError}</span>
-            <Button type="button" variant="outline" onClick={() => void loadProjects()}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadProjects()}>
+            {projectsError}
+          </Banner>
         )}
         {notice && (
-          <div className="banner banner-success" role="status" aria-live="polite">
+          <Banner variant="success">
             {notice}
-          </div>
+          </Banner>
         )}
         {loadError && (
-          <div className="banner banner-error" role="alert">
-            <span>{loadError}</span>
-            <Button type="button" variant="outline" onClick={() => void loadEvents(projectFilter)}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadEvents(projectFilter)}>
+            {loadError}
+          </Banner>
         )}
 
         <div className="events-grid">
@@ -462,13 +459,13 @@ export const Events: React.FC = () => {
                       >
                         <div className="event-item-header">
                           <div>
-                            {projectCode && <span className="project-badge">{projectCode}</span>}
+                            {projectCode && <Badge variant="project-badge">{projectCode}</Badge>}
                             <h3 className="event-item-title">{item.title}</h3>
                             <p className="event-project-name">{item.projectName}</p>
                           </div>
-                          <span className={`event-status ${statusClass(item.status)}`}>
+                          <Badge variant="event-status" className={statusClass(item.status)}>
                             {getStatusLabel(item.status)}
-                          </span>
+                          </Badge>
                         </div>
                         <div className="event-item-info">
                           <p className="event-datetime">
@@ -479,9 +476,9 @@ export const Events: React.FC = () => {
                             <span className="event-capacity">
                               👥 {item.enrolledCount}/{item.capacity} inscritos
                             </span>
-                            <span className={`availability-badge availability-${availability.className}`}>
+                            <Badge variant="availability-badge" className={`availability-${availability.className}`}>
                               {availability.text}
-                            </span>
+                            </Badge>
                           </div>
                         </div>
                       </div>
@@ -505,15 +502,13 @@ export const Events: React.FC = () => {
               <Card>
                 <form className="event-form" onSubmit={handleSubmit} noValidate>
                   {formError && (
-                    <div className="banner banner-error" role="alert">
+                    <Banner variant="error">
                       {formError}
-                    </div>
+                    </Banner>
                   )}
                   <div className="input-group">
-                    <label className="input-label" htmlFor="event-project">
-                      Proyecto
-                    </label>
-                    <select
+                    <Label htmlFor="event-project">Proyecto</Label>
+                    <Select
                       id="event-project"
                       className="input-field"
                       value={form.projectId}
@@ -526,9 +521,10 @@ export const Events: React.FC = () => {
                           {project.code} · {project.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <Input
+                    id="event-title"
                     label="Título"
                     value={form.title}
                     maxLength={180}
@@ -536,12 +532,10 @@ export const Events: React.FC = () => {
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                   />
                   <div className="input-group">
-                    <label className="input-label" htmlFor="event-description">
-                      Descripción
-                    </label>
-                    <textarea
+                    <Label htmlFor="event-description">Descripción</Label>
+                    <TextArea
                       id="event-description"
-                      className="input-field form-textarea"
+                      className="form-textarea"
                       value={form.description}
                       maxLength={1200}
                       disabled={isSaving}
@@ -549,6 +543,7 @@ export const Events: React.FC = () => {
                     />
                   </div>
                   <Input
+                    id="event-location"
                     label="Ubicación"
                     value={form.location}
                     maxLength={200}
@@ -557,6 +552,7 @@ export const Events: React.FC = () => {
                   />
                   <div className="form-grid">
                     <Input
+                      id="event-start-date"
                       label="Inicio"
                       type="datetime-local"
                       value={form.startsAt}
@@ -564,6 +560,7 @@ export const Events: React.FC = () => {
                       onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
                     />
                     <Input
+                      id="event-end-date"
                       label="Término"
                       type="datetime-local"
                       value={form.endsAt}
@@ -573,6 +570,7 @@ export const Events: React.FC = () => {
                   </div>
                   <div className="form-grid">
                     <Input
+                      id="event-capacity"
                       label="Cupo"
                       type="number"
                       min={1}
@@ -582,10 +580,8 @@ export const Events: React.FC = () => {
                       onChange={(e) => setForm({ ...form, capacity: e.target.value })}
                     />
                     <div className="input-group">
-                      <label className="input-label" htmlFor="event-status">
-                        Estado
-                      </label>
-                      <select
+                      <Label htmlFor="event-status">Estado</Label>
+                      <Select
                         id="event-status"
                         className="input-field"
                         value={form.status}
@@ -597,10 +593,11 @@ export const Events: React.FC = () => {
                             {option.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   </div>
                   <Input
+                    id="event-qr-token"
                     label="Código QR (opcional)"
                     value={form.qrToken}
                     maxLength={120}
@@ -628,9 +625,16 @@ export const Events: React.FC = () => {
               </Card>
             ) : detailError ? (
               <Card>
-                <div className="banner banner-error" role="alert">
+                <Banner
+                  variant="error"
+                  onRetry={() => {
+                    if (selectedId !== null) {
+                      void openEvent(selectedId);
+                    }
+                  }}
+                >
                   {detailError}
-                </div>
+                </Banner>
               </Card>
             ) : detail ? (
               <Card>
@@ -638,13 +642,13 @@ export const Events: React.FC = () => {
                   <div className="detail-header">
                     <div className="detail-badges">
                       {projectCodeById.get(detail.event.projectId) && (
-                        <span className="project-badge">
+                        <Badge variant="project-badge">
                           {projectCodeById.get(detail.event.projectId)}
-                        </span>
+                        </Badge>
                       )}
-                      <span className={`event-status ${statusClass(detail.event.status)}`}>
+                      <Badge variant="event-status" className={statusClass(detail.event.status)}>
                         {getStatusLabel(detail.event.status)}
-                      </span>
+                      </Badge>
                     </div>
                     <h3 className="detail-title">{detail.event.title}</h3>
                     <p className="detail-project">{detail.event.projectName}</p>
@@ -709,12 +713,12 @@ export const Events: React.FC = () => {
                             </div>
                             <div className="participant-tags">
                               {participant.enrolled && (
-                                <span className="participant-tag tag-enrolled">Inscrito</span>
+                                <Badge variant="participant-tag" className="tag-enrolled">Inscrito</Badge>
                               )}
                               {participant.attended && (
-                                <span className="participant-tag tag-attended">
+                                <Badge variant="participant-tag" className="tag-attended">
                                   Asistió{participant.method ? ` · ${METHOD_LABELS[participant.method] ?? participant.method}` : ''}
-                                </span>
+                                </Badge>
                               )}
                             </div>
                           </li>

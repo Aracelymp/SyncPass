@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { Label } from '../../components/atoms/Label/Label';
+import { TextArea } from '../../components/atoms/TextArea/TextArea';
+import { Select } from '../../components/atoms/Select/Select';
+import { Button } from '../../components/atoms/Button/Button';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Surveys.css';
@@ -280,26 +285,18 @@ export const Surveys: React.FC = () => {
   return (
     <AppLayout>
       <div className="surveys-page">
-        <div className="page-header">
-          <h1 className="page-title">Encuesta de Satisfacción</h1>
-          <p className="page-subtitle">Respuestas reales registradas en la API de SyncPass</p>
-        </div>
+        <PageHeader title="Encuesta de Satisfacción" subtitle="Respuestas reales registradas en la API de SyncPass" />
 
         {eventsError && (
-          <div className="banner banner-error" role="alert">
-            <span>{eventsError}</span>
-            <Button type="button" variant="outline" onClick={() => void loadEvents()}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadEvents()}>
+            {eventsError}
+          </Banner>
         )}
 
         <Card className="event-picker-card">
           <div className="event-picker">
-            <label className="input-label" htmlFor="survey-event">
-              Evento
-            </label>
-            <select
+            <Label htmlFor="survey-event">Evento</Label>
+            <Select
               id="survey-event"
               className="event-select"
               value={selectedEventId === null ? '' : String(selectedEventId)}
@@ -312,7 +309,7 @@ export const Surveys: React.FC = () => {
                   {formatDateTime(event.startsAt)} · {event.title}
                 </option>
               ))}
-            </select>
+            </Select>
             {isLoadingEvents && <p className="survey-note">Cargando eventos...</p>}
             {!isLoadingEvents && events.length === 0 && (
               <p className="survey-note">
@@ -353,9 +350,9 @@ export const Surveys: React.FC = () => {
 
                 <form onSubmit={handleSubmit} className="survey-form" noValidate>
                   {formError && (
-                    <div className="banner banner-error" role="alert">
+                    <Banner variant="error">
                       {formError}
-                    </div>
+                    </Banner>
                   )}
 
                   <div className="question-block">
@@ -418,12 +415,10 @@ export const Surveys: React.FC = () => {
 
                   <div className="question-block">
                     <h3 className="question-number">Comentario (opcional)</h3>
-                    <label className="input-label" htmlFor="survey-comment">
-                      Comentario
-                    </label>
-                    <textarea
+                    <Label htmlFor="survey-comment">Comentario</Label>
+                    <TextArea
                       id="survey-comment"
-                      className="input-field comment-field"
+                      className="comment-field"
                       value={form.comment}
                       maxLength={1000}
                       disabled={isSubmitting}
@@ -454,16 +449,9 @@ export const Surveys: React.FC = () => {
               {isLoadingSummary ? (
                 <p className="no-selection">Cargando resumen...</p>
               ) : summaryError ? (
-                <div className="banner banner-error" role="alert">
-                  <span>{summaryError}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void loadSummary(selectedEventId)}
-                  >
-                    Reintentar
-                  </Button>
-                </div>
+                <Banner variant="error" onRetry={() => void loadSummary(selectedEventId)}>
+                  {summaryError}
+                </Banner>
               ) : summary ? (
                 <>
                   <div className="survey-stats">
@@ -526,16 +514,9 @@ export const Surveys: React.FC = () => {
                 {isLoadingList ? (
                   <p className="no-selection">Cargando encuestas...</p>
                 ) : listError ? (
-                  <div className="banner banner-error" role="alert">
-                    <span>{listError}</span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => void loadSurveyList(selectedEventId)}
-                    >
-                      Reintentar
-                    </Button>
-                  </div>
+                  <Banner variant="error" onRetry={() => void loadSurveyList(selectedEventId)}>
+                    {listError}
+                  </Banner>
                 ) : surveyList.length === 0 ? (
                   <p className="no-selection">Sin encuestas registradas para este evento.</p>
                 ) : (

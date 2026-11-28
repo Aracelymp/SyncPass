@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { SearchField } from '../../components/molecules/SearchField/SearchField';
+import { Input } from '../../components/atoms/Input/Input';
+import { Select } from '../../components/atoms/Select/Select';
+import { Badge } from '../../components/atoms/Badge/Badge';
+import { Button } from '../../components/atoms/Button/Button';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Attendance.css';
@@ -324,28 +329,22 @@ export const Attendance: React.FC = () => {
   return (
     <AppLayout>
       <div className="attendance-page">
-        <div className="page-header">
-          <h1 className="page-title">Asistencia</h1>
-          <p className="page-subtitle">Registros reales desde la API de SyncPass</p>
-        </div>
+        <PageHeader title="Asistencia" subtitle="Registros reales desde la API de SyncPass" />
 
         {eventsError && (
-          <div className="banner banner-error" role="alert">
-            <span>{eventsError}</span>
-            <Button type="button" variant="outline" onClick={() => void loadEvents()}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadEvents()}>
+            {eventsError}
+          </Banner>
         )}
         {notice && (
-          <div className="banner banner-success" role="status" aria-live="polite">
+          <Banner variant="success">
             {notice}
-          </div>
+          </Banner>
         )}
         {warning && (
-          <div className="banner banner-warning" role="alert">
+          <Banner variant="warning">
             {warning}
-          </div>
+          </Banner>
         )}
 
         <div className="attendance-grid">
@@ -353,14 +352,14 @@ export const Attendance: React.FC = () => {
             <Card className="filters-card">
               <div className="filters-container">
                 <div className="filter-group">
-                  <Input
+                  <SearchField
                     placeholder="Buscar por nombre, correo o usuario..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
                 <div className="filter-group filter-select">
-                  <select
+                  <Select
                     className="event-select"
                     value={selectedEventId === null ? '' : String(selectedEventId)}
                     onChange={(e) => {
@@ -376,7 +375,7 @@ export const Attendance: React.FC = () => {
                         {formatDateTime(event.startsAt)} · {event.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
             </Card>
@@ -389,16 +388,9 @@ export const Attendance: React.FC = () => {
                   No hay eventos registrados. Crea un evento en el módulo Eventos para registrar asistencia.
                 </p>
               ) : detailError ? (
-                <div className="banner banner-error" role="alert">
-                  <span>{detailError}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void loadDetail(selectedEventId)}
-                  >
-                    Reintentar
-                  </Button>
-                </div>
+                <Banner variant="error" onRetry={() => void loadDetail(selectedEventId)}>
+                  {detailError}
+                </Banner>
               ) : detail ? (
                 <>
                   <p className="event-context">
@@ -440,16 +432,17 @@ export const Attendance: React.FC = () => {
                                 </div>
                               </td>
                               <td className="center-cell">
-                                <span className={`badge ${participant.enrolled ? 'badge-yes' : 'badge-no'}`}>
+                                <Badge variant="badge" className={participant.enrolled ? 'badge-yes' : 'badge-no'}>
                                   {participant.enrolled ? 'Sí' : 'No'}
-                                </span>
+                                </Badge>
                               </td>
                               <td className="center-cell">
-                                <span
-                                  className={`status-badge status-${participant.attended ? 'attended' : 'pending'}`}
+                                <Badge
+                                  variant="status-badge"
+                                  className={`status-${participant.attended ? 'attended' : 'pending'}`}
                                 >
                                   {participant.attended ? 'Asistió' : 'Pendiente'}
-                                </span>
+                                </Badge>
                               </td>
                               <td className="center-cell">{getMethodLabel(participant.method)}</td>
                               <td className="center-cell">{formatDateTime(participant.registeredAt)}</td>
@@ -475,11 +468,12 @@ export const Attendance: React.FC = () => {
                   usuario autenticado.
                 </p>
                 {scanError && (
-                  <div className="banner banner-error" role="alert">
+                  <Banner variant="error">
                     {scanError}
-                  </div>
+                  </Banner>
                 )}
                 <Input
+                  id="scan-qr-code"
                   label="Código QR"
                   value={qrCode}
                   placeholder="SP-XXXXXXXX"
@@ -503,11 +497,12 @@ export const Attendance: React.FC = () => {
                     Registra a una persona que asistió sin inscripción previa.
                   </p>
                   {walkInError && (
-                    <div className="banner banner-error" role="alert">
+                    <Banner variant="error">
                       {walkInError}
-                    </div>
+                    </Banner>
                   )}
                   <Input
+                    id="walk-in-name"
                     label="Nombre"
                     value={walkIn.participantName}
                     maxLength={180}
@@ -515,6 +510,7 @@ export const Attendance: React.FC = () => {
                     onChange={(e) => setWalkIn({ ...walkIn, participantName: e.target.value })}
                   />
                   <Input
+                    id="walk-in-email"
                     label="Correo (opcional)"
                     type="email"
                     value={walkIn.participantEmail}
@@ -523,6 +519,7 @@ export const Attendance: React.FC = () => {
                     onChange={(e) => setWalkIn({ ...walkIn, participantEmail: e.target.value })}
                   />
                   <Input
+                    id="walk-in-document"
                     label="Documento (opcional)"
                     value={walkIn.participantDocument}
                     maxLength={60}
