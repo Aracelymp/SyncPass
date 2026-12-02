@@ -1,25 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
+import { useLocation } from 'wouter';
+import { Button } from '../../components/atoms/Button/Button';
+import { Card } from '../../components/molecules/Card/Card';
 import { useAuth } from '../../context/AuthContext';
 import { isCognitoConfigured } from '../../config/cognito';
 import { authStorage } from '../../utils/authStorage';
 import './Login.css';
 
 export const Login: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [, navigate] = useLocation();
   const { login, isAuthenticated, isLoading, authError, clearAuthError } = useAuth();
   const [localError, setLocalError] = useState<string | null>(null);
   const cognitoReady = isCognitoConfigured();
-
-  // Mensaje propagado por Callback cuando falla el intercambio con el backend
-  const locationState = location.state as { authError?: unknown } | null;
-  const stateAuthError =
-    typeof locationState?.authError === 'string' && locationState.authError.trim().length > 0
-      ? locationState.authError
-      : null;
 
   useEffect(() => {
     if (!isLoading && authStorage.isAuthenticated() && isAuthenticated) {
@@ -56,7 +48,7 @@ export const Login: React.FC = () => {
     }
   };
 
-  const displayError = stateAuthError || authError || localError;
+  const displayError = authError || localError;
 
   return (
     <div className="login-container">

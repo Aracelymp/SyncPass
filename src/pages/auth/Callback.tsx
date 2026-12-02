@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { getCurrentUser, signOut } from 'aws-amplify/auth';
 import { useAuth } from '../../context/AuthContext';
 import { authStorage } from '../../utils/authStorage';
@@ -9,8 +9,8 @@ import { runExchangeOnce } from '../../utils/authExchangeLock';
 import './Login.css';
 
 export const Callback: React.FC = () => {
-  const navigate = useNavigate();
-  const { checkAuth } = useAuth();
+  const [, navigate] = useLocation();
+  const { checkAuth, setAuthError } = useAuth();
   const [error, setError] = useState<string | null>(null);
   // Garantiza una única ejecución del flujo, incluso con StrictMode
   // o con re-renders del provider que cambien la identidad de checkAuth.
@@ -52,10 +52,8 @@ export const Callback: React.FC = () => {
           authStorage.clear(true);
           await signOut().catch(() => undefined);
           setError(message);
-          setTimeout(
-            () => navigate('/login', { replace: true, state: { authError: message } }),
-            2000,
-          );
+          setAuthError(message);
+          setTimeout(() => navigate('/login', { replace: true }), 2000);
           return;
         }
 
@@ -79,7 +77,7 @@ export const Callback: React.FC = () => {
     };
 
     void handleCallback();
-  }, [checkAuth, navigate]);
+  }, [checkAuth, navigate, setAuthError]);
 
   return (
     <div className="login-container">

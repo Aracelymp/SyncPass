@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { StatCard } from '../../components/molecules/StatCard/StatCard';
+import { Badge } from '../../components/atoms/Badge/Badge';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Dashboard.css';
 
@@ -135,33 +138,28 @@ export const Dashboard: React.FC = () => {
   return (
     <AppLayout>
       <div className="dashboard">
-        <div className="dashboard-header">
-          <h1 className="dashboard-title">Panel de Control</h1>
-          <p className="dashboard-subtitle">
-            {isLoading ? 'Cargando datos reales...' : 'Resumen general de SyncPass'}
-          </p>
-        </div>
+        <PageHeader
+          className="dashboard-header"
+          titleClassName="dashboard-title"
+          subtitleClassName="dashboard-subtitle"
+          title="Panel de Control"
+          subtitle={isLoading ? 'Cargando datos reales...' : 'Resumen general de SyncPass'}
+        />
 
         {error && (
-          <div className="banner banner-error" role="alert">
-            <span>{error}</span>
-            <Button type="button" variant="outline" onClick={() => void loadData()}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadData()}>
+            {error}
+          </Banner>
         )}
 
         <div className="stats-grid">
           {stats.map((stat, index) => (
-            <Card key={index} className="stat-card">
-              <div className="stat-content">
-                <div className="stat-icon">{stat.icon}</div>
-                <div className="stat-info">
-                  <p className="stat-value">{stat.value}</p>
-                  <p className="stat-title">{stat.title}</p>
-                </div>
-              </div>
-            </Card>
+            <StatCard
+              key={index}
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+            />
           ))}
         </div>
 
@@ -179,9 +177,9 @@ export const Dashboard: React.FC = () => {
                       <h4 className="project-name">{project.name}</h4>
                       <p className="project-meta">{project.eventCount} eventos</p>
                     </div>
-                    <span className={`project-status ${statusClass(project.status)}`}>
+                    <Badge variant="project-status" className={statusClass(project.status)}>
                       {STATUS_LABELS[project.status]}
-                    </span>
+                    </Badge>
                   </div>
                 ))
               )}

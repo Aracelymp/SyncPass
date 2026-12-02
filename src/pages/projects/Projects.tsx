@@ -1,8 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { SearchField } from '../../components/molecules/SearchField/SearchField';
+import { Input } from '../../components/atoms/Input/Input';
+import { Label } from '../../components/atoms/Label/Label';
+import { TextArea } from '../../components/atoms/TextArea/TextArea';
+import { Select } from '../../components/atoms/Select/Select';
+import { Badge } from '../../components/atoms/Badge/Badge';
+import { Button } from '../../components/atoms/Button/Button';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Projects.css';
@@ -244,21 +251,17 @@ export const Projects: React.FC = () => {
   return (
     <AppLayout>
       <div className="projects-page">
-        <div className="page-header-row">
-          <div className="page-header">
-            <h1 className="page-title">Proyectos Comunitarios</h1>
-            <p className="page-subtitle">Datos en tiempo real desde la API de SyncPass</p>
-          </div>
+        <PageHeader className="page-header-row" title="Proyectos Comunitarios" subtitle="Datos en tiempo real desde la API de SyncPass">
           {isCoordinator && (
             <Button type="button" variant="primary" onClick={startCreate} disabled={formMode === 'create'}>
               Nuevo Proyecto
             </Button>
           )}
-        </div>
+        </PageHeader>
 
         <Card className="search-card">
           <div className="search-container">
-            <Input
+            <SearchField
               placeholder="Buscar por nombre, código o responsable..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -267,17 +270,14 @@ export const Projects: React.FC = () => {
         </Card>
 
         {notice && (
-          <div className="banner banner-success" role="status" aria-live="polite">
+          <Banner variant="success">
             {notice}
-          </div>
+          </Banner>
         )}
         {loadError && (
-          <div className="banner banner-error" role="alert">
-            <span>{loadError}</span>
-            <Button type="button" variant="outline" onClick={() => void loadProjects()}>
-              Reintentar
-            </Button>
-          </div>
+          <Banner variant="error" onRetry={() => void loadProjects()}>
+            {loadError}
+          </Banner>
         )}
 
         <div className="projects-grid">
@@ -315,9 +315,9 @@ export const Projects: React.FC = () => {
                           <span className="project-code">{project.code}</span>
                           <h3 className="project-item-title">{project.name}</h3>
                         </div>
-                        <span className={`project-status status-${project.status.toLowerCase().replace(/_/g, '-')}`}>
+                        <Badge variant="project-status" className={`status-${project.status.toLowerCase().replace(/_/g, '-')}`}>
                           {getStatusLabel(project.status)}
-                        </span>
+                        </Badge>
                       </div>
                       <p className="project-responsible">Responsable: {project.responsible}</p>
                       <p className="project-events">Eventos asociados: {project.eventCount}</p>
@@ -337,12 +337,13 @@ export const Projects: React.FC = () => {
               <Card>
                 <form className="project-form" onSubmit={handleSubmit} noValidate>
                   {formError && (
-                    <div className="banner banner-error" role="alert">
+                    <Banner variant="error">
                       {formError}
-                    </div>
+                    </Banner>
                   )}
                   <div className="form-grid">
                     <Input
+                      id="project-code"
                       label="Código"
                       value={form.code}
                       maxLength={40}
@@ -350,6 +351,7 @@ export const Projects: React.FC = () => {
                       onChange={(event) => setForm({ ...form, code: event.target.value })}
                     />
                     <Input
+                      id="project-responsible"
                       label="Responsable"
                       value={form.responsible}
                       maxLength={160}
@@ -358,6 +360,7 @@ export const Projects: React.FC = () => {
                     />
                   </div>
                   <Input
+                    id="project-name"
                     label="Nombre"
                     value={form.name}
                     maxLength={160}
@@ -365,12 +368,10 @@ export const Projects: React.FC = () => {
                     onChange={(event) => setForm({ ...form, name: event.target.value })}
                   />
                   <div className="input-group">
-                    <label className="input-label" htmlFor="project-description">
-                      Descripción
-                    </label>
-                    <textarea
+                    <Label htmlFor="project-description">Descripción</Label>
+                    <TextArea
                       id="project-description"
-                      className="input-field form-textarea"
+                      className="form-textarea"
                       value={form.description}
                       maxLength={1200}
                       disabled={isSaving}
@@ -379,6 +380,7 @@ export const Projects: React.FC = () => {
                   </div>
                   <div className="form-grid">
                     <Input
+                      id="project-start-date"
                       label="Fecha de Inicio"
                       type="date"
                       value={form.startDate}
@@ -386,6 +388,7 @@ export const Projects: React.FC = () => {
                       onChange={(event) => setForm({ ...form, startDate: event.target.value })}
                     />
                     <Input
+                      id="project-end-date"
                       label="Fecha de Término"
                       type="date"
                       value={form.endDate}
@@ -394,10 +397,8 @@ export const Projects: React.FC = () => {
                     />
                   </div>
                   <div className="input-group">
-                    <label className="input-label" htmlFor="project-status">
-                      Estado
-                    </label>
-                    <select
+                    <Label htmlFor="project-status">Estado</Label>
+                    <Select
                       id="project-status"
                       className="input-field"
                       value={form.status}
@@ -409,7 +410,7 @@ export const Projects: React.FC = () => {
                           {option.label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div className="form-actions">
                     <Button type="button" variant="outline" onClick={cancelForm} disabled={isSaving}>
@@ -427,9 +428,9 @@ export const Projects: React.FC = () => {
               </Card>
             ) : detailError ? (
               <Card>
-                <div className="banner banner-error" role="alert">
+                <Banner variant="error" onRetry={() => void loadProjects()}>
                   {detailError}
-                </div>
+                </Banner>
               </Card>
             ) : selectedProject ? (
               <Card>
@@ -437,11 +438,12 @@ export const Projects: React.FC = () => {
                   <div className="detail-header">
                     <span className="project-code">{selectedProject.code}</span>
                     <h3 className="detail-title">{selectedProject.name}</h3>
-                    <span
-                      className={`project-status status-${selectedProject.status.toLowerCase().replace(/_/g, '-')}`}
+                    <Badge
+                      variant="project-status"
+                      className={`status-${selectedProject.status.toLowerCase().replace(/_/g, '-')}`}
                     >
                       {getStatusLabel(selectedProject.status)}
-                    </span>
+                    </Badge>
                   </div>
                   <div className="detail-section">
                     <h4 className="detail-section-title">Descripción</h4>

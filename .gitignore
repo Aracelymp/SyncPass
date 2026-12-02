@@ -38,9 +38,19 @@ local.properties
 backend/data/
 backend/*.log
 
-# Frontend - dependencias y compilación
+# Frontend - dependencias y compilaciï¿½n
 node_modules/
 **/node_modules/
 dist/
 **/dist/
 dist-ssr/
+
+# Vercel
+.vercel/
+
+# Backups and temporary files
+backups/
+coverage/
+src/components/_backup*/
+*.bak
+AUDITORIA_INTEGRAL_SYNCPASS.original.md

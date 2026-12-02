@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Link, useLocation } from 'wouter';
+import { useAuth } from '../../../context/AuthContext';
 import './AppLayout.css';
 
 interface AppLayoutProps {
@@ -8,12 +8,11 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [location, navigate] = useLocation();
   const { logout, user } = useAuth();
   const isCoordinator = user?.role === 'DOCENTE_COORDINADOR';
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location === path;
 
   const handleLogout = async (): Promise<void> => {
     await logout();
@@ -30,38 +29,38 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </div>
           <nav className="header-nav">
             <Link 
-              to="/dashboard" 
+              href="/dashboard" 
               className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}
             >
               Dashboard
             </Link>
             <Link 
-              to="/projects" 
+              href="/projects" 
               className={`nav-link ${isActive('/projects') ? 'active' : ''}`}
             >
               Proyectos
             </Link>
             <Link 
-              to="/events" 
+              href="/events" 
               className={`nav-link ${isActive('/events') ? 'active' : ''}`}
             >
               Eventos
             </Link>
             <Link 
-              to="/attendance" 
+              href="/attendance" 
               className={`nav-link ${isActive('/attendance') ? 'active' : ''}`}
             >
               Asistencia
             </Link>
             <Link 
-              to="/surveys" 
+              href="/surveys" 
               className={`nav-link ${isActive('/surveys') ? 'active' : ''}`}
             >
               Encuestas
             </Link>
             {isCoordinator && (
               <Link 
-                to="/reports" 
+                href="/reports" 
                 className={`nav-link ${isActive('/reports') ? 'active' : ''}`}
               >
                 Reportes

@@ -34,6 +34,7 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   clearAuthError: () => void;
+  setAuthError: (error: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -55,14 +56,14 @@ function mapSyncPassUser(user: SyncPassUser): AuthUser {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthErrorState] = useState<string | null>(null);
 
 
 
   useEffect(() => {
     const unsubscribe = authStorage.onAuthInvalidated(() => {
       setUser(null);
-      setAuthError(null);
+      setAuthErrorState(null);
     });
     return () => {
       unsubscribe();
@@ -71,7 +72,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const checkAuth = useCallback(async (): Promise<void> => {
     setIsLoading(true);
-    setAuthError(null);
+    setAuthErrorState(null);
     try {
       // Si ya tenemos sesión propia válida, intentar recargar usuario desde backend
       if (authStorage.isAuthenticated()) {
@@ -120,9 +121,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await signOut().catch(() => undefined);
         setUser(null);
         if (err instanceof Error) {
-          setAuthError(err.message);
+          setAuthErrorState(err.message);
         } else {
-          setAuthError('No se pudo completar el inicio de sesión con SyncPass');
+          setAuthErrorState('No se pudo completar el inicio de sesión con SyncPass');
         }
       }
     } catch {
@@ -138,13 +139,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [checkAuth]);
 
   const login = useCallback(async (): Promise<void> => {
-    setAuthError(null);
+    setAuthErrorState(null);
     await signInWithRedirect();
   }, []);
 
   const logout = useCallback(async (): Promise<void> => {
     setIsLoading(true);
-    setAuthError(null);
+    setAuthErrorState(null);
     try {
       await signOut();
     } catch {
@@ -158,7 +159,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const clearAuthError = useCallback((): void => {
-    setAuthError(null);
+    setAuthErrorState(null);
+  }, []);
+
+  const setAuthError = useCallback((error: string | null): void => {
+    setAuthErrorState(error);
   }, []);
 
   const value: AuthContextType = {
@@ -170,6 +175,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     checkAuth,
     clearAuthError,
+    setAuthError,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

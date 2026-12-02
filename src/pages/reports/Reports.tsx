@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppLayout } from '../../components/layout/AppLayout';
-import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { AppLayout } from '../../components/organisms/AppLayout/AppLayout';
+import { Card } from '../../components/molecules/Card/Card';
+import { PageHeader } from '../../components/molecules/PageHeader/PageHeader';
+import { Banner } from '../../components/molecules/Banner/Banner';
+import { StatCard } from '../../components/molecules/StatCard/StatCard';
+import { Badge } from '../../components/atoms/Badge/Badge';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, apiRequest } from '../../services/apiClient';
 import './Reports.css';
@@ -111,10 +114,7 @@ export const Reports: React.FC = () => {
   return (
     <AppLayout>
       <div className="reports-page">
-        <div className="page-header">
-          <h1 className="page-title">Reportes e Indicadores</h1>
-          <p className="page-subtitle">Datos reales calculados por la API de SyncPass</p>
-        </div>
+        <PageHeader title="Reportes e Indicadores" subtitle="Datos reales calculados por la API de SyncPass" />
 
         {!isCoordinator ? (
           <Card title="Acceso restringido">
@@ -129,12 +129,9 @@ export const Reports: React.FC = () => {
           </Card>
         ) : loadError ? (
           <Card>
-            <div className="banner banner-error" role="alert">
-              <span>{loadError}</span>
-              <Button type="button" variant="outline" onClick={() => void loadReport()}>
-                Reintentar
-              </Button>
-            </div>
+            <Banner variant="error" onRetry={() => void loadReport()}>
+              {loadError}
+            </Banner>
           </Card>
         ) : !report ? (
           <Card>
@@ -143,61 +140,44 @@ export const Reports: React.FC = () => {
         ) : (
           <>
             {!hasData && (
-              <div className="banner banner-info" role="status">
+              <Banner variant="info">
                 El reporte no contiene datos registrados todavía: no hay proyectos, eventos,
                 inscripciones ni asistencias.
-              </div>
+              </Banner>
             )}
 
             <div className="stats-grid">
-              <Card className="stat-card">
-                <div className="stat-content">
-                  <div className="stat-icon">📁</div>
-                  <div className="stat-info">
-                    <p className="stat-value">{formatNumber(report.totalProjects)}</p>
-                    <p className="stat-title">Total Proyectos</p>
-                  </div>
-                </div>
-              </Card>
-              <Card className="stat-card">
-                <div className="stat-content">
-                  <div className="stat-icon">📅</div>
-                  <div className="stat-info">
-                    <p className="stat-value">{formatNumber(report.totalEvents)}</p>
-                    <p className="stat-title">Total Eventos</p>
-                  </div>
-                </div>
-              </Card>
-              <Card className="stat-card">
-                <div className="stat-content">
-                  <div className="stat-icon">👥</div>
-                  <div className="stat-info">
-                    <p className="stat-value">{formatNumber(report.uniqueParticipants)}</p>
-                    <p className="stat-title">Participantes Únicos</p>
-                    <p className="stat-trend">
-                      {formatNumber(report.totalAttendances)} asistencia(s) registrada(s)
-                    </p>
-                  </div>
-                </div>
-              </Card>
-              <Card className="stat-card">
-                <div className="stat-content">
-                  <div className="stat-icon">✅</div>
-                  <div className="stat-info">
-                    <p className="stat-value">{formatNumber(report.totalAttendances)}</p>
-                    <p className="stat-title">Asistencias Registradas</p>
-                    <p className="stat-trend">
-                      {formatPercent(report.attendanceRate)} de {formatNumber(report.totalEnrollments)}{' '}
-                      inscripción(es)
-                    </p>
-                  </div>
-                </div>
-              </Card>
+              <StatCard
+                title="Total Proyectos"
+                value={formatNumber(report.totalProjects)}
+                icon="📁"
+              />
+              <StatCard
+                title="Total Eventos"
+                value={formatNumber(report.totalEvents)}
+                icon="📅"
+              />
+              <StatCard
+                title="Participantes Únicos"
+                value={formatNumber(report.uniqueParticipants)}
+                icon="👥"
+                trend={`${formatNumber(report.totalAttendances)} asistencia(s) registrada(s)`}
+              />
+              <StatCard
+                title="Asistencias Registradas"
+                value={formatNumber(report.totalAttendances)}
+                icon="✅"
+                trend={`${formatPercent(report.attendanceRate)} de ${formatNumber(report.totalEnrollments)} inscripción(es)`}
+              />
             </div>
 
             <div className="reports-content">
               <div className="reports-row">
                 <Card title="Desempeño por Evento">
+                  <p className="walk-in-note">
+                    Las asistencias registradas incluyen participantes inscritos y asistentes Walk-in.
+                    Por este motivo, el número de asistencias puede superar el total de inscripciones.
+                  </p>
                   <div className="project-stats-table">
                     <table>
                       <thead>
@@ -227,17 +207,18 @@ export const Reports: React.FC = () => {
                               <td className="center-cell">{formatNumber(stat.enrolled)}</td>
                               <td className="center-cell">{formatNumber(stat.attended)}</td>
                               <td className="center-cell">
-                                <span
-                                  className={`attendance-percent ${
+                                <Badge
+                                  variant="attendance-percent"
+                                  className={
                                     stat.attendanceRate >= 85
                                       ? 'high'
                                       : stat.attendanceRate >= 75
                                         ? 'medium'
                                         : 'low'
-                                  }`}
+                                  }
                                 >
                                   {formatPercent(stat.attendanceRate)}
-                                </span>
+                                </Badge>
                               </td>
                               <td className="center-cell">
                                 {stat.averageRating > 0

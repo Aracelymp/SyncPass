@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Redirect } from 'wouter';
 import { useAuth } from '../context/AuthContext';
 import { authStorage } from '../utils/authStorage';
 
@@ -42,7 +42,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
   }
 
   if (!isAuthenticated || !authStorage.isAuthenticated()) {
-    return <Navigate to="/login" replace />;
+    return <Redirect to="/login" />;
   }
 
   if (requiredRole && user?.role !== requiredRole) {
@@ -78,7 +78,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
             contacta a la coordinación del proyecto.
           </p>
           <Link
-            to="/dashboard"
+            href="/dashboard"
             style={{
               display: 'inline-block',
               padding: '0.625rem 1.5rem',

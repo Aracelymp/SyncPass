@@ -72,6 +72,14 @@
   overflow-x: auto;
 }
 
+.walk-in-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
 .project-stats-table table {
   width: 100%;
   border-collapse: collapse;
