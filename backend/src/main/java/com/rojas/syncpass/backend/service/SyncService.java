@@ -85,11 +85,12 @@ public class SyncService {
             return new SyncResultDto(op.clientId(), "DUPLICATE", "Asistencia ya sincronizada",
                     existingByClient.get().getId());
         }
+        if (op.qrCode() == null || op.qrCode().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código QR es obligatorio");
+        }
         Event event = eventService.find(op.eventId());
-        String rawCode = op.qrCode() == null || op.qrCode().isBlank()
-                ? event.getQrToken()
-                : op.qrCode();
-        if (!rawCode.contains(event.getQrToken())) {
+        Event qrEvent = eventService.resolveQr(op.qrCode());
+        if (!qrEvent.getId().equals(event.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código QR no corresponde al evento");
         }
         var existing = attendances.findByEventIdAndUserId(event.getId(), me.getId());
