@@ -1,3 +1,60 @@
-/* Molécula StatCard.
-   Los estilos visuales se mantienen en las hojas de cada página (stat-card, stat-icon, stat-value, etc.).
-   Se consolidarán aquí en fases posteriores del refactor Atomic Design. */
+/* Tarjeta de indicador reutilizable (Dashboard y Reportes). */
+
+.stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.stat-card .stat-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  min-width: 0;
+}
+
+.stat-card .stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.stat-card .stat-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.stat-card .stat-value {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.stat-card .stat-title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.stat-card .stat-trend {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}

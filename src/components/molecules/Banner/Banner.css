@@ -1,3 +1,59 @@
-/* Molécula Banner.
-   Los estilos visuales se mantienen en las hojas de cada página (banner, banner-error, banner-success, etc.).
-   Se consolidarán aquí en fases posteriores del refactor Atomic Design. */
+/* Avisos reutilizables (error, éxito, advertencia, información). */
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-input);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.banner > span {
+  min-width: 0;
+}
+
+.banner .btn {
+  flex-shrink: 0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.banner-error {
+  background-color: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.35);
+  color: #b02a37;
+}
+
+.banner-success {
+  background-color: rgba(25, 135, 84, 0.1);
+  border: 1px solid rgba(25, 135, 84, 0.35);
+  color: #146c43;
+}
+
+.banner-warning {
+  background-color: rgba(255, 193, 7, 0.15);
+  border: 1px solid rgba(255, 193, 7, 0.5);
+  color: #856404;
+}
+
+.banner-info {
+  background-color: rgba(145, 91, 164, 0.1);
+  border: 1px solid rgba(145, 91, 164, 0.35);
+  color: var(--color-primary-dark);
+}
+
+.banner-dismiss {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0.25rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}

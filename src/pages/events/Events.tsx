@@ -369,6 +369,7 @@ export const Events: React.FC = () => {
           <div className="filters-container">
             <div className="filter-group">
               <SearchField
+                aria-label="Buscar eventos por título, proyecto o ubicación"
                 placeholder="Buscar por título, proyecto o ubicación..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -429,13 +430,20 @@ export const Events: React.FC = () => {
             <h2 className="section-title">Listado de Eventos ({filteredEvents.length})</h2>
             <div className="events-list">
               {isLoading ? (
-                <p className="no-selection">Cargando eventos...</p>
+                <div className="events-empty-state events-empty-state--compact">
+                  <p className="events-empty-text">Cargando eventos...</p>
+                </div>
               ) : filteredEvents.length === 0 ? (
-                <p className="no-selection">
-                  {events.length === 0
-                    ? 'Todavía no hay eventos registrados para este filtro.'
-                    : 'Ningún evento coincide con la búsqueda.'}
-                </p>
+                <div className="events-empty-state events-empty-state--compact">
+                  <p className="events-empty-title">
+                    {events.length === 0 ? 'Aún no hay eventos' : 'Sin resultados'}
+                  </p>
+                  <p className="events-empty-text">
+                    {events.length === 0
+                      ? 'Cuando se registre un evento aparecerá en este listado.'
+                      : 'Prueba con otro título, proyecto, ubicación o filtro.'}
+                  </p>
+                </div>
               ) : (
                 filteredEvents.map((item) => {
                   const availability = getAvailability(item.capacity, item.enrolledCount);
@@ -450,6 +458,7 @@ export const Events: React.FC = () => {
                         onClick={() => void openEvent(item.id)}
                         role="button"
                         tabIndex={0}
+                        aria-pressed={selectedId === item.id}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
@@ -458,7 +467,7 @@ export const Events: React.FC = () => {
                         }}
                       >
                         <div className="event-item-header">
-                          <div>
+                          <div className="event-item-heading">
                             {projectCode && <Badge variant="project-badge">{projectCode}</Badge>}
                             <h3 className="event-item-title">{item.title}</h3>
                             <p className="event-project-name">{item.projectName}</p>
@@ -621,7 +630,9 @@ export const Events: React.FC = () => {
               </Card>
             ) : isDetailLoading ? (
               <Card>
-                <p className="no-selection">Cargando detalle...</p>
+                <div className="events-empty-state events-empty-state--compact">
+                  <p className="events-empty-text">Cargando detalle...</p>
+                </div>
               </Card>
             ) : detailError ? (
               <Card>
@@ -737,7 +748,28 @@ export const Events: React.FC = () => {
               </Card>
             ) : (
               <Card>
-                <p className="no-selection">Seleccione un evento para ver sus detalles</p>
+                <div className="events-empty-state">
+                  <div className="events-empty-icon" aria-hidden="true">
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 11h18" />
+                    </svg>
+                  </div>
+                  <p className="events-empty-title">Selecciona un evento</p>
+                  <p className="events-empty-text">
+                    Elige una tarjeta del listado para ver su descripción, fechas, ubicación,
+                    disponibilidad y participantes.
+                  </p>
+                </div>
               </Card>
             )}
           </div>

@@ -1,281 +1,308 @@
+/* Asistencia
+   Estilos encapsulados bajo .attendance-page para evitar colisiones con otras vistas. */
+
 .attendance-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  min-width: 0;
 }
 
-.attendance-grid {
+.attendance-page .attendance-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
   gap: 1.5rem;
+  min-width: 0;
 }
 
-.attendance-main,
-.attendance-sidebar {
+.attendance-page .attendance-main,
+.attendance-page .attendance-sidebar {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
-.filters-card {
+/* --------------------------------------------------------------------------
+   Buscador y selector de evento
+   -------------------------------------------------------------------------- */
+
+.attendance-page .filters-card > .card-content {
   padding: 0;
 }
 
-.filters-container {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+.attendance-page .filters-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 280px);
   align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
 }
 
-.filter-group {
-  flex: 1;
-}
-
-.filter-select {
-  flex: 0 0 250px;
-}
-
-.event-select {
+.attendance-page .filter-group,
+.attendance-page .filter-select {
   width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font-size: 0.9rem;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color 0.2s ease;
+  min-width: 0;
 }
 
-.event-select:focus {
-  outline: none;
-  border-color: var(--color-secondary);
+/* --------------------------------------------------------------------------
+   Tabla de participantes
+   -------------------------------------------------------------------------- */
+
+.attendance-page .event-context {
+  margin: 0 0 0.75rem;
+  color: var(--color-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.participants-table-container {
+.attendance-page .participants-table-container {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
 }
 
-.participants-table {
+.attendance-page .participants-table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
 }
 
-.participants-table thead {
+.attendance-page .participants-table thead {
   background-color: var(--color-background);
   border-bottom: 2px solid var(--color-border);
 }
 
-.participants-table th {
+.attendance-page .participants-table th {
   padding: 0.75rem;
   text-align: left;
   font-weight: 600;
   color: var(--color-primary-dark);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
-.participants-table td {
+.attendance-page .participants-table td {
   padding: 0.75rem;
   border-bottom: 1px solid var(--color-border);
   font-size: 0.875rem;
+  vertical-align: middle;
 }
 
-.participants-table tbody tr:hover {
+.attendance-page .participants-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.attendance-page .participants-table tbody tr:hover {
   background-color: var(--color-background);
 }
 
-.participant-info {
+.attendance-page .participant-info {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  min-width: 0;
 }
 
-.participant-name {
+.attendance-page .participant-name {
   font-weight: 600;
   color: var(--color-text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.participant-email {
+.attendance-page .participant-email {
   color: var(--color-text-muted);
   font-size: 0.8rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.event-cell {
+.attendance-page .event-cell {
   color: var(--color-secondary);
   font-weight: 500;
 }
 
-.center-cell {
+.attendance-page .center-cell {
   text-align: center;
+  white-space: nowrap;
 }
 
-.badge {
-  padding: 0.25rem 0.625rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
+.attendance-page .badge,
+.attendance-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.badge-yes {
+.attendance-page .badge-yes,
+.attendance-page .status-attended {
   background-color: rgba(40, 167, 69, 0.15);
   color: #28a745;
 }
 
-.badge-no {
+.attendance-page .badge-no {
   background-color: rgba(111, 101, 116, 0.15);
   color: var(--color-text-muted);
 }
 
-.status-badge {
-  padding: 0.375rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.status-attended {
-  background-color: rgba(40, 167, 69, 0.15);
-  color: #28a745;
-}
-
-.status-pending {
+.attendance-page .status-pending {
   background-color: rgba(255, 193, 7, 0.2);
   color: #856404;
 }
 
-.side-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.side-note {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  line-height: 1.4;
-}
-
-.side-note code {
-  font-size: 0.78rem;
-  background-color: var(--color-background);
-  padding: 0.1rem 0.25rem;
-  border-radius: 3px;
-}
-
-.summary-note {
-  margin-top: 0.75rem;
-  font-style: italic;
-}
-
-.event-context {
-  font-size: 0.85rem;
-  color: var(--color-secondary);
-  font-weight: 500;
-  margin-bottom: 0.75rem;
-}
-
-.you-tag {
+.attendance-page .you-tag {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--color-secondary);
 }
 
-.empty-row {
+.attendance-page .empty-row {
   text-align: center;
   color: var(--color-text-muted);
   font-style: italic;
   padding: 2rem 0.75rem;
+  white-space: normal;
 }
 
-.no-selection {
+/* --------------------------------------------------------------------------
+   Formularios laterales y resumen
+   -------------------------------------------------------------------------- */
+
+.attendance-page .side-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.attendance-page .side-form .btn {
+  width: 100%;
+}
+
+.attendance-page .side-note {
+  margin: 0;
   color: var(--color-text-muted);
-  text-align: center;
-  padding: 2rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.attendance-page .side-note code {
+  font-size: 0.78rem;
+  background-color: var(--color-background);
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.attendance-page .summary-note {
+  margin-top: 0.75rem;
   font-style: italic;
 }
 
-.banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-input);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.banner-error {
-  background-color: rgba(220, 53, 69, 0.1);
-  border: 1px solid rgba(220, 53, 69, 0.35);
-  color: #b02a37;
-}
-
-.banner-success {
-  background-color: rgba(25, 135, 84, 0.1);
-  border: 1px solid rgba(25, 135, 84, 0.35);
-  color: #146c43;
-}
-
-.banner-warning {
-  background-color: rgba(255, 193, 7, 0.15);
-  border: 1px solid rgba(255, 193, 7, 0.5);
-  color: #856404;
-}
-
-.summary-stats {
+.attendance-page .summary-stats {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.summary-item {
+.attendance-page .summary-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.75rem;
   background-color: var(--color-background);
   border-radius: var(--radius-button);
+  min-width: 0;
 }
 
-.summary-label {
-  font-size: 0.875rem;
+.attendance-page .summary-label {
   color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  min-width: 0;
 }
 
-.summary-value {
+.attendance-page .summary-value {
+  color: var(--color-primary-dark);
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-primary-dark);
+  line-height: 1.2;
+  flex-shrink: 0;
 }
 
-.attended-count {
+.attendance-page .attended-count {
   color: #28a745;
 }
 
-.pending-count {
+.attendance-page .pending-count {
   color: #856404;
 }
 
-@media (max-width: 968px) {
-  .attendance-grid {
-    grid-template-columns: 1fr;
-  }
+/* --------------------------------------------------------------------------
+   Estados vacíos y de carga
+   -------------------------------------------------------------------------- */
 
-  .filters-container {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.attendance-page .no-selection {
+  margin: 0;
+  padding: 1.75rem 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-background);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
 
-  .filter-select {
-    flex: 1;
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .attendance-page .attendance-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .attendance-page .filters-container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.625rem 0.75rem;
   }
 }
 
 @media (max-width: 640px) {
-  .participants-table th,
-  .participants-table td {
+  .attendance-page {
+    gap: 1rem;
+  }
+
+  .attendance-page .attendance-main,
+  .attendance-page .attendance-sidebar {
+    gap: 0.875rem;
+  }
+
+  .attendance-page .participants-table {
+    min-width: 560px;
+  }
+
+  .attendance-page .participants-table th,
+  .attendance-page .participants-table td {
     padding: 0.5rem;
     font-size: 0.8rem;
   }
