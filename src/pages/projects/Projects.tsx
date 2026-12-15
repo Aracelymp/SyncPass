@@ -59,6 +59,19 @@ const EMPTY_FORM: ProjectFormState = {
 const getStatusLabel = (status: ProjectStatus): string =>
   STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
 
+const formatDate = (value: string): string => {
+  if (!value) return '—';
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(parsed);
+};
+
 const describeError = (error: unknown): string => {
   if (error instanceof ApiError) {
     switch (error.status) {
@@ -262,6 +275,7 @@ export const Projects: React.FC = () => {
         <Card className="search-card">
           <div className="search-container">
             <SearchField
+              aria-label="Buscar proyectos por nombre, código o responsable"
               placeholder="Buscar por nombre, código o responsable..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -285,13 +299,20 @@ export const Projects: React.FC = () => {
             <h2 className="section-title">Listado de Proyectos ({filteredProjects.length})</h2>
             <div className="projects-list">
               {isLoading ? (
-                <p className="no-selection">Cargando proyectos...</p>
+                <div className="projects-empty-state projects-empty-state--compact">
+                  <p className="projects-empty-text">Cargando proyectos...</p>
+                </div>
               ) : filteredProjects.length === 0 ? (
-                <p className="no-selection">
-                  {projects.length === 0
-                    ? 'Todavía no hay proyectos registrados.'
-                    : 'Ningún proyecto coincide con la búsqueda.'}
-                </p>
+                <div className="projects-empty-state projects-empty-state--compact">
+                  <p className="projects-empty-title">
+                    {projects.length === 0 ? 'Aún no hay proyectos' : 'Sin resultados'}
+                  </p>
+                  <p className="projects-empty-text">
+                    {projects.length === 0
+                      ? 'Cuando se registre un proyecto aparecerá en este listado.'
+                      : 'Prueba con otro nombre, código o responsable.'}
+                  </p>
+                </div>
               ) : (
                 filteredProjects.map((project) => (
                   <Card
@@ -303,6 +324,7 @@ export const Projects: React.FC = () => {
                       onClick={() => void openProject(project.id)}
                       role="button"
                       tabIndex={0}
+                      aria-pressed={selectedId === project.id}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
@@ -311,7 +333,7 @@ export const Projects: React.FC = () => {
                       }}
                     >
                       <div className="project-item-header">
-                        <div>
+                        <div className="project-item-heading">
                           <span className="project-code">{project.code}</span>
                           <h3 className="project-item-title">{project.name}</h3>
                         </div>
@@ -319,8 +341,27 @@ export const Projects: React.FC = () => {
                           {getStatusLabel(project.status)}
                         </Badge>
                       </div>
-                      <p className="project-responsible">Responsable: {project.responsible}</p>
-                      <p className="project-events">Eventos asociados: {project.eventCount}</p>
+                      <div className="project-item-meta">
+                        <div className="project-meta-item project-meta-item-wide">
+                          <span className="project-meta-label">Responsable</span>
+                          <span className="project-meta-value">{project.responsible}</span>
+                        </div>
+                        <div className="project-meta-item">
+                          <span className="project-meta-label">Inicio</span>
+                          <span className="project-meta-value">{formatDate(project.startDate)}</span>
+                        </div>
+                        <div className="project-meta-item">
+                          <span className="project-meta-label">Término</span>
+                          <span className="project-meta-value">{formatDate(project.endDate)}</span>
+                        </div>
+                      </div>
+                      <div className="project-item-footer">
+                        <span className="project-events">
+                          <strong>{project.eventCount}</strong>{' '}
+                          {project.eventCount === 1 ? 'evento asociado' : 'eventos asociados'}
+                        </span>
+                        <span className="project-select-hint">Ver detalle →</span>
+                      </div>
                     </div>
                   </Card>
                 ))
@@ -424,7 +465,9 @@ export const Projects: React.FC = () => {
               </Card>
             ) : isDetailLoading ? (
               <Card>
-                <p className="no-selection">Cargando detalle...</p>
+                <div className="projects-empty-state projects-empty-state--compact">
+                  <p className="projects-empty-text">Cargando detalle...</p>
+                </div>
               </Card>
             ) : detailError ? (
               <Card>
@@ -436,39 +479,43 @@ export const Projects: React.FC = () => {
               <Card>
                 <div className="project-detail">
                   <div className="detail-header">
-                    <span className="project-code">{selectedProject.code}</span>
+                    <div className="detail-header-top">
+                      <span className="project-code">{selectedProject.code}</span>
+                      <Badge
+                        variant="project-status"
+                        className={`status-${selectedProject.status.toLowerCase().replace(/_/g, '-')}`}
+                      >
+                        {getStatusLabel(selectedProject.status)}
+                      </Badge>
+                    </div>
                     <h3 className="detail-title">{selectedProject.name}</h3>
-                    <Badge
-                      variant="project-status"
-                      className={`status-${selectedProject.status.toLowerCase().replace(/_/g, '-')}`}
-                    >
-                      {getStatusLabel(selectedProject.status)}
-                    </Badge>
                   </div>
                   <div className="detail-section">
                     <h4 className="detail-section-title">Descripción</h4>
-                    <p className="detail-text">{selectedProject.description}</p>
+                    <p className="detail-text detail-description">{selectedProject.description}</p>
                   </div>
-                  <div className="detail-row">
-                    <div className="detail-column">
+                  <div className="detail-meta-grid">
+                    <div className="detail-meta-item">
                       <h4 className="detail-section-title">Fecha de Inicio</h4>
-                      <p className="detail-text">{selectedProject.startDate}</p>
+                      <p className="detail-text">{formatDate(selectedProject.startDate)}</p>
                     </div>
-                    <div className="detail-column">
+                    <div className="detail-meta-item">
                       <h4 className="detail-section-title">Fecha de Término</h4>
-                      <p className="detail-text">{selectedProject.endDate}</p>
+                      <p className="detail-text">{formatDate(selectedProject.endDate)}</p>
                     </div>
-                  </div>
-                  <div className="detail-section">
-                    <h4 className="detail-section-title">Responsable</h4>
-                    <p className="detail-text">{selectedProject.responsible}</p>
-                  </div>
-                  <div className="detail-section">
-                    <h4 className="detail-section-title">Eventos Asociados</h4>
-                    <p className="detail-text">{selectedProject.eventCount} evento(s)</p>
+                    <div className="detail-meta-item detail-meta-item--wide">
+                      <h4 className="detail-section-title">Responsable</h4>
+                      <p className="detail-text">{selectedProject.responsible}</p>
+                    </div>
+                    <div className="detail-meta-item detail-meta-item--wide">
+                      <h4 className="detail-section-title">Eventos Asociados</h4>
+                      <p className="detail-text">
+                        {selectedProject.eventCount} {selectedProject.eventCount === 1 ? 'evento' : 'eventos'}
+                      </p>
+                    </div>
                   </div>
                   {isCoordinator && (
-                    <div className="form-actions">
+                    <div className="form-actions detail-actions">
                       <Button type="button" variant="secondary" onClick={startEdit}>
                         Editar Proyecto
                       </Button>
@@ -478,7 +525,26 @@ export const Projects: React.FC = () => {
               </Card>
             ) : (
               <Card>
-                <p className="no-selection">Seleccione un proyecto para ver sus detalles</p>
+                <div className="projects-empty-state">
+                  <div className="projects-empty-icon" aria-hidden="true">
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+                    </svg>
+                  </div>
+                  <p className="projects-empty-title">Selecciona un proyecto</p>
+                  <p className="projects-empty-text">
+                    Elige una tarjeta del listado para ver su descripción, fechas, responsable y eventos asociados.
+                  </p>
+                </div>
               </Card>
             )}
           </div>

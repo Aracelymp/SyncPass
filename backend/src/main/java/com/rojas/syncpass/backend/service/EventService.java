@@ -198,14 +198,15 @@ public class EventService {
 
     @Transactional
     public AttendanceDto scan(Long eventId, ScanRequest request, User user) {
-        Attendance existing = byScanCode(request.qrCode(), user);
-        if (existing != null) {
-            return mapper.attendance(existing);
-        }
-        Event event = resolveQr(request.qrCode());
-        if (!event.getId().equals(eventId)) {
+        Event event = find(eventId);
+        Event qrEvent = resolveQr(request.qrCode());
+        if (!qrEvent.getId().equals(event.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El código QR no corresponde al evento seleccionado");
+        }
+        Attendance existing = attendances.findByEventIdAndUserId(event.getId(), user.getId()).orElse(null);
+        if (existing != null) {
+            return mapper.attendance(existing);
         }
         Attendance attendance = Attendance.builder()
                 .event(event)
@@ -305,9 +306,12 @@ public class EventService {
 
     public Event resolveQr(String rawCode) {
         String code = rawCode == null ? "" : rawCode.trim();
+        if (code.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Código QR inválido");
+        }
         if (code.startsWith("SYNCPASS|EVENT|")) {
-            String[] parts = code.split("\\|");
-            if (parts.length < 4) {
+            String[] parts = code.split("\\|", -1);
+            if (parts.length != 4 || parts[3].isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Código QR inválido");
             }
             try {
@@ -324,11 +328,6 @@ public class EventService {
         }
         return events.findByQrToken(code)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Código QR no reconocido"));
-    }
-
-    private Attendance byScanCode(String rawCode, User user) {
-        Event event = resolveQr(rawCode);
-        return attendances.findByEventIdAndUserId(event.getId(), user.getId()).orElse(null);
     }
 
     private String normalizeToken(String token) {

@@ -618,6 +618,242 @@ class SyncPassApiIntegrationTest {
                 .contains("no corresponde al evento seleccionado");
     }
 
+    @Test
+    void syncQrRejectsEmptyAndNullCodes() {
+        String coordinator = login("coordinador");
+        Map<String, Object> event = createEventWithToken(
+                coordinator, "QR-EMPTY", "SP-QR-EMPTY-" + UUID.randomUUID()
+        );
+        long eventId = ((Number) event.get("id")).longValue();
+        String monitor = login("monitor");
+
+        Map<String, Object> empty = syncQr(monitor, eventId, "qr-empty-" + UUID.randomUUID(), "");
+        assertThat(empty).containsEntry("status", "ERROR");
+        assertThat((String) empty.get("message")).contains("QR");
+
+        Map<String, Object> missing = syncQr(monitor, eventId, "qr-null-" + UUID.randomUUID(), null);
+        assertThat(missing).containsEntry("status", "ERROR");
+        assertThat((String) missing.get("message")).contains("QR");
+
+        assertThat(attendanceFor(coordinator, eventId)).isEmpty();
+    }
+
+    @Test
+    void syncQrRejectsPermissiveAndMalformedCodes() {
+        String coordinator = login("coordinador");
+        Map<String, Object> event = createEventWithToken(
+                coordinator, "QR-MALFORMED", "SP-QR-MALFORMED-" + UUID.randomUUID()
+        );
+        long eventId = ((Number) event.get("id")).longValue();
+        String qrToken = (String) event.get("qrToken");
+        String monitor = login("monitor");
+        String validPayload = "SYNCPASS|EVENT|" + eventId + "|" + qrToken;
+
+        assertThat(syncQr(monitor, eventId, "qr-embedded-" + UUID.randomUUID(), "basura" + qrToken))
+                .containsEntry("status", "ERROR");
+        assertThat(syncQr(monitor, eventId, "qr-incomplete-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|" + eventId))
+                .containsEntry("status", "ERROR");
+        assertThat(syncQr(monitor, eventId, "qr-extra-" + UUID.randomUUID(), validPayload + "|extra"))
+                .containsEntry("status", "ERROR");
+        assertThat(syncQr(monitor, eventId, "qr-blank-token-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|" + eventId + "|"))
+                .containsEntry("status", "ERROR");
+        assertThat(syncQr(monitor, eventId, "qr-bad-id-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|not-a-number|" + qrToken))
+                .containsEntry("status", "ERROR");
+
+        assertThat(attendanceFor(coordinator, eventId)).isEmpty();
+    }
+
+    @Test
+    void syncQrAcceptsValidPayloadAndLegitimateRetry() {
+        String coordinator = login("coordinador");
+        Map<String, Object> event = createEventWithToken(
+                coordinator, "QR-VALID", "SP-QR-VALID-" + UUID.randomUUID()
+        );
+        long eventId = ((Number) event.get("id")).longValue();
+        String qrToken = (String) event.get("qrToken");
+        String monitor = login("monitor");
+        String payload = "SYNCPASS|EVENT|" + eventId + "|" + qrToken;
+        String clientId = "qr-valid-" + UUID.randomUUID();
+
+        Map<String, Object> first = syncQr(monitor, eventId, clientId, payload);
+        assertThat(first).containsEntry("status", "SYNCED");
+        long attendanceId = ((Number) first.get("serverId")).longValue();
+
+        Map<String, Object> retrySameClient = syncQr(monitor, eventId, clientId, payload);
+        assertThat(retrySameClient).containsEntry("status", "DUPLICATE");
+        assertThat(((Number) retrySameClient.get("serverId")).longValue()).isEqualTo(attendanceId);
+
+        Map<String, Object> retryNewClient = syncQr(
+                monitor, eventId, "qr-valid-retry-" + UUID.randomUUID(), payload
+        );
+        assertThat(retryNewClient).containsEntry("status", "DUPLICATE");
+        assertThat(((Number) retryNewClient.get("serverId")).longValue()).isEqualTo(attendanceId);
+
+        Map<String, Object> tokenOnlyEvent = createEventWithToken(
+                coordinator, "QR-TOKEN-ONLY", "SP-QR-TOKEN-ONLY-" + UUID.randomUUID()
+        );
+        long tokenOnlyEventId = ((Number) tokenOnlyEvent.get("id")).longValue();
+        String tokenOnly = (String) tokenOnlyEvent.get("qrToken");
+
+        Map<String, Object> tokenOnlyResult = syncQr(
+                monitor, tokenOnlyEventId, "qr-token-only-" + UUID.randomUUID(), tokenOnly
+        );
+        assertThat(tokenOnlyResult).containsEntry("status", "SYNCED");
+    }
+
+    @Test
+    void syncQrRejectsWrongTokenAndQrFromAnotherEvent() {
+        String coordinator = login("coordinador");
+        Map<String, Object> eventA = createEventWithToken(
+                coordinator, "QR-CROSS-A", "SP-QR-CROSS-A-" + UUID.randomUUID()
+        );
+        Map<String, Object> eventB = createEventWithToken(
+                coordinator, "QR-CROSS-B", "SP-QR-CROSS-B-" + UUID.randomUUID()
+        );
+        long eventAId = ((Number) eventA.get("id")).longValue();
+        long eventBId = ((Number) eventB.get("id")).longValue();
+        String tokenA = (String) eventA.get("qrToken");
+        String tokenB = (String) eventB.get("qrToken");
+        String monitor = login("monitor");
+
+        assertThat(syncQr(monitor, eventAId, "qr-wrong-token-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|" + eventAId + "|SP-WRONG-" + UUID.randomUUID()))
+                .containsEntry("status", "ERROR");
+
+        assertThat(syncQr(monitor, eventBId, "qr-cross-payload-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|" + eventAId + "|" + tokenA))
+                .containsEntry("status", "ERROR");
+
+        assertThat(syncQr(monitor, eventBId, "qr-cross-token-" + UUID.randomUUID(), tokenA))
+                .containsEntry("status", "ERROR");
+
+        assertThat(syncQr(monitor, eventBId, "qr-valid-b-" + UUID.randomUUID(),
+                "SYNCPASS|EVENT|" + eventBId + "|" + tokenB))
+                .containsEntry("status", "SYNCED");
+
+        assertThat(attendanceFor(coordinator, eventAId)).isEmpty();
+        assertThat(attendanceFor(coordinator, eventBId)).hasSize(1);
+    }
+
+    @Test
+    void scanRejectsQrFromAnotherEventWhenAttendanceAlreadyExists() {
+        String coordinator = login("coordinador");
+        Map<String, Object> eventA = createEventWithToken(
+                coordinator, "QR-SCAN-CROSS-A", "SP-QR-SCAN-CROSS-A-" + UUID.randomUUID()
+        );
+        Map<String, Object> eventB = createEventWithToken(
+                coordinator, "QR-SCAN-CROSS-B", "SP-QR-SCAN-CROSS-B-" + UUID.randomUUID()
+        );
+        long eventAId = ((Number) eventA.get("id")).longValue();
+        long eventBId = ((Number) eventB.get("id")).longValue();
+        String tokenB = (String) eventB.get("qrToken");
+        String monitor = login("monitor");
+        String payloadB = "SYNCPASS|EVENT|" + eventBId + "|" + tokenB;
+
+        ResponseEntity<Map> first = scanResponse(monitor, eventBId, payloadB);
+        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
+        long attendanceId = ((Number) first.getBody().get("id")).longValue();
+
+        ResponseEntity<Map> cross = scanResponse(monitor, eventAId, payloadB);
+        assertThat(cross.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat((String) cross.getBody().get("message"))
+                .contains("no corresponde al evento seleccionado");
+
+        assertThat(attendanceFor(coordinator, eventAId)).isEmpty();
+        List<Map<String, Object>> eventBAttendance = attendanceFor(coordinator, eventBId);
+        assertThat(eventBAttendance).hasSize(1);
+        assertThat(((Number) eventBAttendance.get(0).get("id")).longValue()).isEqualTo(attendanceId);
+    }
+
+    @Test
+    void scanAllowsLegitimateRetryForSameEvent() {
+        String coordinator = login("coordinador");
+        Map<String, Object> event = createEventWithToken(
+                coordinator, "QR-SCAN-RETRY", "SP-QR-SCAN-RETRY-" + UUID.randomUUID()
+        );
+        long eventId = ((Number) event.get("id")).longValue();
+        String qrToken = (String) event.get("qrToken");
+        String monitor = login("monitor");
+        String payload = "SYNCPASS|EVENT|" + eventId + "|" + qrToken;
+
+        ResponseEntity<Map> first = scanResponse(monitor, eventId, payload);
+        assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
+        long attendanceId = ((Number) first.getBody().get("id")).longValue();
+
+        ResponseEntity<Map> retry = scanResponse(monitor, eventId, payload);
+        assertThat(retry.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(((Number) retry.getBody().get("id")).longValue()).isEqualTo(attendanceId);
+        assertThat(((Number) retry.getBody().get("eventId")).longValue()).isEqualTo(eventId);
+    }
+
+    @Test
+    void scanRejectsEmptyAndMalformedQr() {
+        String coordinator = login("coordinador");
+        Map<String, Object> event = createEventWithToken(
+                coordinator, "QR-SCAN-INVALID", "SP-QR-SCAN-INVALID-" + UUID.randomUUID()
+        );
+        long eventId = ((Number) event.get("id")).longValue();
+        String qrToken = (String) event.get("qrToken");
+        String monitor = login("monitor");
+        String payload = "SYNCPASS|EVENT|" + eventId + "|" + qrToken;
+
+        assertThat(scanResponse(monitor, eventId, "").getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(scanResponse(monitor, eventId, "SYNCPASS|EVENT|" + eventId).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(scanResponse(monitor, eventId, payload + "|extra").getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(scanResponse(monitor, eventId,
+                "SYNCPASS|EVENT|" + eventId + "|SP-WRONG-" + UUID.randomUUID()).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        assertThat(attendanceFor(coordinator, eventId)).isEmpty();
+    }
+
+    private Map<String, Object> createEventWithToken(String token, String prefix, String qrToken) {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        Map<String, Object> project = createProject(
+                token, "PRY-" + prefix + "-" + suffix, "Proyecto " + prefix + " " + suffix
+        );
+        long projectId = ((Number) project.get("id")).longValue();
+        return postEvent(token, eventPayload(projectId, "Evento " + prefix + " " + suffix, qrToken));
+    }
+
+    private Map<String, Object> syncQr(String token, long eventId, String clientId, String qrCode) {
+        Map<String, Object> operation = new LinkedHashMap<>();
+        operation.put("clientId", clientId);
+        operation.put("type", "ATTENDANCE_QR");
+        operation.put("eventId", eventId);
+        if (qrCode != null) {
+            operation.put("qrCode", qrCode);
+        }
+        Map<String, Object> batch = Map.of("operations", List.of(operation));
+        ResponseEntity<Map> response = rest.exchange(
+                "/api/sync/batch",
+                HttpMethod.POST,
+                authorized(token, batch),
+                Map.class
+        );
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> results = (List<Map<String, Object>>) response.getBody().get("results");
+        assertThat(results).hasSize(1);
+        return results.get(0);
+    }
+
+    private List<Map<String, Object>> attendanceFor(String token, long eventId) {
+        ResponseEntity<List> response = rest.exchange(
+                "/api/events/" + eventId + "/attendance",
+                HttpMethod.GET,
+                authorized(token, null),
+                List.class
+        );
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return (List<Map<String, Object>>) response.getBody();
+    }
+
     private ResponseEntity<Map> scanResponse(String token, long eventId, String qrCode) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("qrCode", qrCode);
