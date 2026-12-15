@@ -1,107 +1,117 @@
+/* Encuesta de Satisfacción
+   Estilos encapsulados bajo .surveys-page para evitar colisiones con otras vistas. */
+
 .surveys-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 900px;
-  margin: 0 auto;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
 }
 
-.event-picker-card {
+/* --------------------------------------------------------------------------
+   Selector de evento
+   -------------------------------------------------------------------------- */
+
+.surveys-page .event-picker-card > .card-content {
   padding: 0;
 }
 
-.event-picker {
+.surveys-page .event-picker {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
 }
 
-.event-select {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font-size: 0.9rem;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.event-select:focus {
-  outline: none;
-  border-color: var(--color-secondary);
-}
-
-.event-select:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.survey-header {
-  padding: 1.5rem 1.5rem 1rem;
-  border-bottom: 2px solid var(--color-border);
-  margin-bottom: 1rem;
-}
-
-.survey-event-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--color-primary-dark);
-  margin-bottom: 0.375rem;
-}
-
-.survey-project {
-  color: var(--color-secondary);
-  font-weight: 600;
-  margin-bottom: 0.75rem;
-}
-
-.survey-note {
+.surveys-page .survey-note {
+  margin: 0;
   color: var(--color-accent);
   font-size: 0.875rem;
   font-style: italic;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.survey-form {
+/* --------------------------------------------------------------------------
+   Tarjeta y formulario de encuesta
+   -------------------------------------------------------------------------- */
+
+.surveys-page .survey-card > .card-content {
+  padding: 0;
+}
+
+.surveys-page .survey-header {
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.surveys-page .survey-event-title {
+  margin: 0 0 0.375rem;
+  color: var(--color-primary-dark);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.surveys-page .survey-project {
+  margin: 0 0 0.75rem;
+  color: var(--color-secondary);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.surveys-page .survey-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 0 1.5rem 1.5rem;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  min-width: 0;
 }
 
-.question-block {
+.surveys-page .question-block {
   padding: 1.25rem;
   background-color: var(--color-background);
   border-radius: var(--radius-card);
   border-left: 4px solid var(--color-secondary);
+  min-width: 0;
 }
 
-.question-number {
-  font-size: 0.875rem;
-  font-weight: 700;
+.surveys-page .question-number {
+  margin: 0 0 0.5rem;
   color: var(--color-primary);
-  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
 }
 
-.question-text {
+.surveys-page .question-text {
+  margin: 0 0 1rem;
+  color: var(--color-primary-dark);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-primary-dark);
-  margin-bottom: 1rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.options-group {
+.surveys-page .question-block > .input-label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.surveys-page .options-group {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
 }
 
-.option-label {
+.surveys-page .option-label {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -110,15 +120,21 @@
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-button);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  min-width: 0;
 }
 
-.option-label:hover {
+.surveys-page .option-label:hover {
   border-color: var(--color-secondary);
   background-color: rgba(145, 91, 164, 0.05);
 }
 
-.option-input {
+.surveys-page .option-label:has(.option-input:checked) {
+  border-color: var(--color-secondary);
+  background-color: rgba(145, 91, 164, 0.07);
+}
+
+.surveys-page .option-input {
   width: 1.25rem;
   height: 1.25rem;
   cursor: pointer;
@@ -127,135 +143,142 @@
   flex-shrink: 0;
 }
 
-.option-input:checked + .option-text {
+.surveys-page .option-input:checked + .option-text {
   color: var(--color-primary);
   font-weight: 600;
 }
 
-.option-text {
+.surveys-page .option-text {
   color: var(--color-text);
   font-size: 0.9rem;
-  line-height: 1.4;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
-.survey-footer {
+.surveys-page .survey-footer {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   align-items: center;
+  gap: 0.75rem;
   padding-top: 1rem;
   border-top: 1px solid var(--color-border);
 }
 
-.comment-field {
+.surveys-page .submit-survey-btn {
+  padding: 0.75rem 2rem;
+}
+
+.surveys-page .comment-field {
   width: 100%;
-  min-height: 90px;
+  min-height: 96px;
   resize: vertical;
   font-family: inherit;
   margin-top: 0.5rem;
 }
 
-.no-selection {
-  color: var(--color-text-muted);
-  text-align: center;
-  padding: 2rem;
-  font-style: italic;
-}
+/* --------------------------------------------------------------------------
+   Resumen de encuestas
+   -------------------------------------------------------------------------- */
 
-.banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-input);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.banner-error {
-  background-color: rgba(220, 53, 69, 0.1);
-  border: 1px solid rgba(220, 53, 69, 0.35);
-  color: #b02a37;
-}
-
-.survey-stats {
+.surveys-page .survey-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.25rem;
+  min-width: 0;
 }
 
-.survey-stat {
+.surveys-page .survey-stat {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.75rem;
   background-color: var(--color-background);
   border-radius: var(--radius-button);
+  min-width: 0;
 }
 
-.survey-stat-label {
-  font-size: 0.8rem;
+.surveys-page .survey-stat-label {
   color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.3;
 }
 
-.survey-stat-value {
-  font-size: 1.25rem;
-  font-weight: 700;
+.surveys-page .survey-stat-value {
   color: var(--color-primary-dark);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
-.comments-block {
+.surveys-page .comments-block {
   border-top: 1px solid var(--color-border);
   padding-top: 1rem;
 }
 
-.comments-title {
+.surveys-page .comments-title {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary-dark);
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--color-primary-dark);
-  margin-bottom: 0.5rem;
+  line-height: 1.35;
 }
 
-.comments-empty {
-  font-size: 0.85rem;
+.surveys-page .comments-empty {
+  margin: 0;
   color: var(--color-text-muted);
+  font-size: 0.85rem;
   font-style: italic;
 }
 
-.comments-list {
+.surveys-page .comments-list {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.comment-item {
+.surveys-page .comment-item {
+  margin: 0;
   padding: 0.625rem 0.75rem;
   border-left: 3px solid var(--color-secondary);
   background-color: var(--color-background);
   border-radius: 0 var(--radius-button) var(--radius-button) 0;
-  font-size: 0.875rem;
   color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.responses-table-container {
-  overflow-x: auto;
-}
+/* --------------------------------------------------------------------------
+   Tabla de encuestas recibidas
+   -------------------------------------------------------------------------- */
 
-.responses-table {
+.surveys-page .responses-table-container {
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.surveys-page .responses-table {
+  width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
 }
 
-.responses-table thead {
+.surveys-page .responses-table thead {
   background-color: var(--color-background);
   border-bottom: 2px solid var(--color-border);
 }
 
-.responses-table th {
-  padding: 0.6rem;
+.surveys-page .responses-table th {
+  padding: 0.65rem 0.75rem;
   text-align: left;
   font-weight: 600;
   color: var(--color-primary-dark);
@@ -263,79 +286,147 @@
   white-space: nowrap;
 }
 
-.responses-table td {
-  padding: 0.6rem;
+.surveys-page .responses-table td {
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--color-border);
   font-size: 0.85rem;
+  vertical-align: top;
 }
 
-.center-cell {
+.surveys-page .responses-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.surveys-page .responses-table tbody tr:hover {
+  background-color: var(--color-background);
+}
+
+.surveys-page .center-cell {
   text-align: center;
+  white-space: nowrap;
 }
 
-.comment-cell {
+.surveys-page .comment-cell {
   max-width: 220px;
+  min-width: 160px;
   overflow-wrap: anywhere;
 }
 
-.submit-survey-btn {
-  padding: 0.75rem 2rem;
-}
+/* --------------------------------------------------------------------------
+   Éxito, estados vacíos y carga
+   -------------------------------------------------------------------------- */
 
-.submit-survey-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.survey-success {
+.surveys-page .survey-success {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 3rem 2rem;
+  gap: 0.875rem;
+  padding: 1.5rem 1rem;
   text-align: center;
 }
 
-.success-icon {
-  font-size: 4rem;
+.surveys-page .success-icon {
+  font-size: 3.25rem;
+  line-height: 1;
 }
 
-.success-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+.surveys-page .success-title {
+  margin: 0;
   color: var(--color-primary-dark);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.success-message {
-  font-size: 1.1rem;
+.surveys-page .success-message {
+  margin: 0;
   color: var(--color-text);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.success-note {
+.surveys-page .success-note {
+  margin: 0;
+  max-width: 460px;
   color: var(--color-accent);
   font-size: 0.875rem;
   font-style: italic;
-  max-width: 400px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.new-survey-btn {
+.surveys-page .new-survey-btn {
   margin-top: 0.5rem;
 }
 
+.surveys-page .no-selection {
+  margin: 0;
+  padding: 1.75rem 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-background);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
 @media (max-width: 640px) {
-  .survey-form {
-    padding: 0 1rem 1rem;
+  .surveys-page {
+    gap: 1rem;
   }
 
-  .survey-header {
-    padding: 1rem 1rem 0.75rem;
+  .surveys-page .event-picker {
+    padding: 0.875rem 1rem;
   }
 
-  .question-block {
+  .surveys-page .survey-header {
+    padding: 1rem 1rem 0.875rem;
+  }
+
+  .surveys-page .survey-event-title {
+    font-size: 1.2rem;
+  }
+
+  .surveys-page .survey-form {
+    gap: 1rem;
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  .surveys-page .question-block {
     padding: 1rem;
   }
 
-  .option-label {
-    padding: 0.625rem;
+  .surveys-page .option-label {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .surveys-page .survey-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .surveys-page .survey-stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .surveys-page .submit-survey-btn {
+    width: 100%;
+  }
+
+  .surveys-page .survey-success {
+    padding: 1.25rem 0.5rem;
+  }
+
+  .surveys-page .success-title {
+    font-size: 1.35rem;
+  }
+
+  .surveys-page .responses-table {
+    min-width: 640px;
   }
 }

@@ -337,7 +337,7 @@ export const Surveys: React.FC = () => {
                 </div>
               </Card>
             ) : (
-              <Card>
+              <Card className="survey-card">
                 <div className="survey-header">
                   <h2 className="survey-event-title">
                     Evento: {selectedEvent?.title ?? '—'}

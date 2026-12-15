@@ -353,6 +353,7 @@ export const Attendance: React.FC = () => {
               <div className="filters-container">
                 <div className="filter-group">
                   <SearchField
+                    aria-label="Buscar participantes por nombre, correo o usuario"
                     placeholder="Buscar por nombre, correo o usuario..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
