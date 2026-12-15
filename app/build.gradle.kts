@@ -34,6 +34,33 @@ val cognitoUserPoolDomain: String =
         ?: System.getenv("COGNITO_USER_POOL_DOMAIN")?.takeIf { it.isNotBlank() }
         ?: "https://<USER_POOL_DOMAIN>.auth.us-east-1.amazoncognito.com"
 
+// Firma Release: las credenciales viven fuera del repositorio.
+// Prioridad: -PsyncpassSigningProperties > SYNCPASS_SIGNING_PROPERTIES >
+// $HOME/SyncPass-signing-release/key.properties
+val signingPropertiesPath: String =
+    (findProperty("syncpassSigningProperties") as String?)?.takeIf { it.isNotBlank() }
+        ?: System.getenv("SYNCPASS_SIGNING_PROPERTIES")?.takeIf { it.isNotBlank() }
+        ?: "${System.getProperty("user.home")}/SyncPass-signing-release/key.properties"
+
+val signingPropertiesFile = file(signingPropertiesPath)
+val signingProperties = Properties()
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.inputStream().use { signingProperties.load(it) }
+}
+
+val releaseSigningAvailable = signingPropertiesFile.exists()
+val releaseBuildRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+
+if (releaseBuildRequested && !releaseSigningAvailable) {
+    throw GradleException(
+        "No se puede compilar Release: falta el archivo de credenciales de firma en " +
+            "$signingPropertiesPath. Configura SYNCPASS_SIGNING_PROPERTIES o " +
+            "-PsyncpassSigningProperties con la ruta a key.properties."
+    )
+}
+
 android {
     namespace = "com.rojas.syncpass"
     compileSdk {
@@ -55,6 +82,32 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseSigningAvailable) {
+            create("release") {
+                val storeFilePath = signingProperties.getProperty("storeFile")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw GradleException("Falta storeFile en $signingPropertiesFile")
+                val releaseKeystore = file(storeFilePath)
+                if (!releaseKeystore.exists()) {
+                    throw GradleException(
+                        "No se encontró el keystore Release en $releaseKeystore"
+                    )
+                }
+                storeFile = releaseKeystore
+                storePassword = signingProperties.getProperty("storePassword")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw GradleException("Falta storePassword en $signingPropertiesFile")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw GradleException("Falta keyAlias en $signingPropertiesFile")
+                keyPassword = signingProperties.getProperty("keyPassword")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw GradleException("Falta keyPassword en $signingPropertiesFile")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -62,6 +115,9 @@ android {
 
     buildTypes {
         release {
+            if (releaseSigningAvailable) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
